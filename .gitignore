@@ -1,0 +1,36 @@
+# Local application data
+data/
+*.sqlite
+*.sqlite3
+*.db
+*.db-shm
+*.db-wal
+
+# User exports and backups
+*.backup
+*.bak
+*backup*.json
+*export*.json
+workgrid-planner-*.json
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and runtime files
+*.log
+*.pid
+__pycache__/
+*.py[cod]
+
+# Test and tool caches
+.pytest_cache/
+coverage/
+.coverage
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
