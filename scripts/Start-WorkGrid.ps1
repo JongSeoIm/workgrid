@@ -1,10 +1,15 @@
 $ErrorActionPreference = "Stop"
 
-$AppDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$AppDir = Split-Path -Parent $ScriptDir
 $Port = 5055
 $Url = "http://127.0.0.1:$Port"
-$ServerPath = Join-Path $AppDir "server.py"
-$VenvPython = Join-Path $AppDir ".venv\Scripts\python.exe"
+$ServerPath = Join-Path $AppDir "backend\server.py"
+$PythonCandidates = @(
+  (Join-Path $AppDir ".venv\Scripts\python.exe"),
+  "python",
+  "py"
+)
 
 function Test-PortOpen {
   param([int]$Port)
@@ -25,20 +30,22 @@ function Test-PortOpen {
 }
 
 $Python = $null
-if (Test-Path -LiteralPath $VenvPython) {
-  $Python = $VenvPython
-} else {
-  foreach ($candidate in @("python", "py", "python3")) {
-    $command = Get-Command $candidate -ErrorAction SilentlyContinue
-    if ($command) {
-      $Python = $command.Source
+foreach ($candidate in $PythonCandidates) {
+  if ($candidate -eq "python" -or $candidate -eq "py") {
+    $cmd = Get-Command $candidate -ErrorAction SilentlyContinue
+    if ($cmd) {
+      $Python = $candidate
       break
     }
+  } elseif (Test-Path $candidate) {
+    $Python = $candidate
+    break
   }
 }
 
 if (-not $Python) {
-  throw "Python 3 실행 파일을 찾지 못했습니다. Python을 설치하거나 .venv를 생성해 주세요."
+  [System.Windows.MessageBox]::Show("Python 실행 파일을 찾지 못했습니다.", "WorkGrid Planner") | Out-Null
+  exit 1
 }
 
 if (-not (Test-PortOpen -Port $Port)) {

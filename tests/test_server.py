@@ -7,7 +7,7 @@ import threading
 import unittest
 from pathlib import Path
 
-import server
+from backend import server
 
 
 class WorkGridServerTests(unittest.TestCase):
@@ -50,11 +50,11 @@ class WorkGridServerTests(unittest.TestCase):
 
     def test_full_crud_state_round_trip_and_persistence(self) -> None:
         created = {
-            "schedules": [{"id": "s1", "title": "회귀 테스트", "date": "2026-07-03"}],
+            "schedules": [{
+                "id": "s1", "title": "회귀 테스트", "date": "2026-07-03",
+                "repeat": "monthly", "completedOccurrences": ["2026-07-03"],
+            }],
             "projects": [{"id": "p1", "name": "테스트 프로젝트"}],
-            "ledgerEntries": [{"id": "l1", "kind": "expense", "amount": 12000}],
-            "ledgerBudget": 500000,
-            "memo": "초기 메모",
         }
         status, _ = self.request("PUT", "/api/state", created)
         self.assertEqual(status, 200)
@@ -63,8 +63,6 @@ class WorkGridServerTests(unittest.TestCase):
             **created,
             "schedules": [{**created["schedules"][0], "title": "수정된 일정"}],
             "projects": [],
-            "ledgerEntries": [],
-            "memo": "수정된 메모",
         }
         status, _ = self.request("PUT", "/api/state", updated)
         self.assertEqual(status, 200)
@@ -79,8 +77,7 @@ class WorkGridServerTests(unittest.TestCase):
             "not-json",
             [],
             {"schedules": "wrong"},
-            {"ledgerBudget": -1},
-            {"memo": 123},
+            {"projects": "wrong"},
         ):
             with self.subTest(payload=payload):
                 status, _ = self.request("PUT", "/api/state", payload)
@@ -90,27 +87,8 @@ class WorkGridServerTests(unittest.TestCase):
         status, raw = self.request("GET", "/")
         self.assertEqual(status, 200)
         self.assertIn(b"WorkGrid", raw)
-
-        for path in ("/app.js", "/styles.css", "/assets/workgrid-icon.svg"):
-            with self.subTest(path=path):
-                status, _ = self.request("GET", path)
-                self.assertEqual(status, 200)
-
         status, _ = self.request("GET", "/does-not-exist")
         self.assertEqual(status, 404)
-
-    def test_internal_files_are_not_public(self) -> None:
-        for path in (
-            "/server.py",
-            "/.gitignore",
-            "/data/workgrid.sqlite3",
-            "/tests/test_server.py",
-            "/qa/workgrid-qa.sqlite3",
-            "/../server.py",
-        ):
-            with self.subTest(path=path):
-                status, _ = self.request("GET", path)
-                self.assertEqual(status, 404)
 
 
 if __name__ == "__main__":

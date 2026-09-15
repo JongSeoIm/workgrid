@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f1">
+  <title>WorkGrid</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="rail" id="rail">
+      <div class="brand">WorkGrid</div>
+      <nav class="primary-nav" aria-label="주요 메뉴">
+        <button class="nav-item active" id="scheduleNavBtn" type="button">일정</button>
+        <button class="nav-item" id="projectNavBtn" type="button">프로젝트</button>
+      </nav>
+      <section class="rail-section project-section" id="projectSection">
+        <div class="section-heading"><strong>프로젝트</strong><button class="text-button" id="newProjectBtn" type="button">추가</button></div>
+        <button class="project-filter active" id="allProjectsBtn" type="button" data-project-id="">전체 일정</button>
+        <div id="projectList" class="project-list"></div>
+      </section>
+      <details class="rail-section filter-section">
+        <summary>카테고리 필터</summary>
+        <div class="filter-list">
+          <label><input type="checkbox" value="personal" checked><span class="color-dot personal"></span>개인</label>
+          <label><input type="checkbox" value="project" checked><span class="color-dot project"></span>프로젝트</label>
+          <label><input type="checkbox" value="meeting" checked><span class="color-dot meeting"></span>회의</label>
+          <label><input type="checkbox" value="study" checked><span class="color-dot study"></span>학습</label>
+        </div>
+      </details>
+      <div class="rail-footer">
+        <span class="save-status is-saved" id="saveStatus" role="status" aria-live="polite">저장됨</span>
+        <button class="footer-action" id="exportBtn" type="button">백업</button>
+        <button class="footer-action" id="importBtn" type="button">복원</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuBtn" type="button" aria-label="메뉴 열기">메뉴</button>
+        <label class="search-box"><span class="sr-only">일정 및 프로젝트 검색</span><input id="searchInput" type="search" placeholder="일정, 프로젝트 검색"></label>
+      </header>
+      <div class="mobile-view-switch" aria-label="모바일 보기 전환">
+        <button class="active" type="button" data-mobile-view="agenda">일정 목록</button>
+        <button type="button" data-mobile-view="calendar">달력</button>
+      </div>
+      <div class="planner-layout">
+        <section class="agenda-pane" id="agendaPane">
+          <div class="pane-title-row">
+            <div><p class="eyebrow">MY SCHEDULE</p><h1>다가오는 일정</h1></div>
+            <button class="text-button" id="showAllBtn" type="button">전체보기</button>
+          </div>
+          <form class="quick-add" id="quickAddForm">
+            <label class="quick-title"><span class="sr-only">일정 제목</span><input id="quickTitle" required maxlength="80" placeholder="일정 제목을 입력하세요"></label>
+            <div class="quick-fields">
+              <input id="quickDate" type="date" required aria-label="일정 날짜">
+              <input id="quickTime" type="time" aria-label="일정 시간">
+              <button class="primary-button compact" type="submit">추가</button>
+            </div>
+            <div class="quick-options">
+              <div class="kind-switch" role="radiogroup" aria-label="일정 종류">
+                <label><input type="radio" name="quickKind" value="personal" checked>개인 일정</label>
+                <label><input type="radio" name="quickKind" value="project">프로젝트 일정</label>
+              </div>
+              <button class="disclosure-button" id="quickDetailsBtn" type="button" aria-expanded="false">세부 설정</button>
+            </div>
+            <div class="quick-details" id="quickDetails" hidden>
+              <label>카테고리<select id="quickType"><option value="personal">개인</option><option value="study">학습</option><option value="meeting">회의</option><option value="project">프로젝트</option></select></label>
+              <label id="quickProjectLabel" hidden>프로젝트<select id="quickProject"></select></label>
+              <button class="secondary-button" id="openFullScheduleBtn" type="button">상세 입력 열기</button>
+            </div>
+          </form>
+          <div class="agenda-list" id="agendaList"></div>
+        </section>
+
+        <div class="pane-resizer" id="paneResizer" role="separator" aria-orientation="vertical" aria-label="다가오는 일정과 달력 너비 조절" aria-valuemin="400" aria-valuenow="680" tabindex="0"></div>
+
+        <section class="calendar-pane" id="calendarPane">
+          <div class="calendar-toolbar">
+            <span aria-hidden="true"></span>
+            <div class="month-title-nav">
+              <button class="month-arrow" id="prevMonthBtn" type="button" aria-label="이전 달">‹</button>
+              <h2 id="monthLabel">2026년 9월</h2>
+              <button class="month-arrow" id="nextMonthBtn" type="button" aria-label="다음 달">›</button>
+            </div>
+            <button class="filter-button" id="clearFiltersBtn" type="button">필터 초기화</button>
+          </div>
+          <div class="weekdays" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+          <div class="month-grid" id="monthGrid"></div>
+          <div class="calendar-legend" aria-label="카테고리 색상 안내">
+            <span><i class="color-dot holiday"></i>공휴일</span><span><i class="color-dot personal"></i>개인</span><span><i class="color-dot project"></i>프로젝트</span><span><i class="color-dot meeting"></i>회의</span><span><i class="color-dot study"></i>학습</span>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="scheduleDialog" class="sheet-dialog">
+    <form method="dialog" id="scheduleForm" class="dialog-form">
+      <div class="dialog-head"><div><p class="eyebrow">SCHEDULE</p><h2 id="dialogTitle">일정 추가</h2></div><button class="close-button" id="closeScheduleDialogBtn" type="button">닫기</button></div>
+      <input type="hidden" id="scheduleId">
+      <div class="dialog-kind-switch" role="radiogroup" aria-label="일정 종류"><label><input type="radio" name="scheduleKind" value="personal" checked>개인 일정</label><label><input type="radio" name="scheduleKind" value="project">프로젝트 일정</label></div>
+      <label class="field full">제목<input id="scheduleTitle" required maxlength="80" placeholder="무엇을 할 예정인가요?"></label>
+      <div class="form-grid two-columns"><label class="field">날짜<input id="scheduleDate" type="date" required></label><label class="field">시간<input id="scheduleTime" type="time"></label></div>
+      <label class="check-line"><input id="scheduleCompleted" type="checkbox">완료한 일정</label>
+      <details class="optional-fields" id="personalOptions">
+        <summary>세부 설정</summary>
+        <div class="form-grid two-columns">
+          <label class="field">카테고리<select id="scheduleType"><option value="personal">개인</option><option value="study">학습</option><option value="meeting">회의</option><option value="project">프로젝트</option></select></label>
+          <label class="field">반복<select id="scheduleRepeat"><option value="none">반복 안 함</option><option value="daily">매일</option><option value="weekly">매주</option><option value="monthly">매월</option></select></label>
+        </div>
+        <label class="field repeat-until-field">반복 종료일<input id="scheduleRepeatUntil" type="date"></label>
+        <label class="field">메모<textarea id="scheduleNote" rows="3" placeholder="필요한 내용만 간단히 적어두세요"></textarea></label>
+      </details>
+      <section class="project-fields" id="projectFields" hidden>
+        <div class="form-grid two-columns">
+          <label class="field">프로젝트<select id="scheduleProject"></select></label><label class="field">종료일<input id="scheduleEndDate" type="date"></label>
+          <label class="field">중요도<select id="schedulePriority"><option value="normal">일반</option><option value="high">중요</option><option value="critical">긴급</option></select></label>
+          <label class="field">마일스톤<select id="scheduleMilestone"><option value="false">일반 일정</option><option value="true">마일스톤</option></select></label>
+        </div>
+      </section>
+      <div class="dialog-actions"><button class="danger-button" id="deleteScheduleBtn" type="button">삭제</button><span></span><button class="secondary-button" id="cancelScheduleBtn" type="button">취소</button><button class="primary-button" value="default" type="submit">저장</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="projectDialog" class="sheet-dialog">
+    <form method="dialog" id="projectForm" class="dialog-form">
+      <div class="dialog-head"><div><p class="eyebrow">PROJECT</p><h2 id="projectDialogTitle">프로젝트 추가</h2></div><button class="close-button" id="closeProjectDialogBtn" type="button">닫기</button></div>
+      <input type="hidden" id="projectId">
+      <label class="field">프로젝트명<input id="projectName" required maxlength="60" placeholder="프로젝트 이름"></label>
+      <div class="form-grid two-columns"><label class="field">마감일<input id="projectDue" type="date"></label><label class="field">상태<select id="projectStatus"><option value="active">진행중</option><option value="waiting">대기</option><option value="done">완료</option></select></label></div>
+      <label class="field color-field">색상<input id="projectColor" type="color" value="#4d8062"></label>
+      <label class="field">목표<textarea id="projectGoal" rows="3" placeholder="완료 기준이나 목표"></textarea></label>
+      <div class="dialog-actions"><button class="danger-button" id="deleteProjectBtn" type="button">프로젝트 삭제</button><span></span><button class="secondary-button" id="cancelProjectBtn" type="button">취소</button><button class="primary-button" value="default" type="submit">저장</button></div>
+    </form>
+  </dialog>
+  <script src="/app.js"></script>
+</body>
+</html>

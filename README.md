@@ -1,134 +1,66 @@
 # WorkGrid
 
-일정·프로젝트·가계부를 한 화면에서 관리하는 로컬 우선 생산성 플래너입니다.
-
-> 개인 데이터를 외부 서비스로 전송하지 않고, 사용자의 PC에 생성되는 SQLite 데이터베이스에 저장합니다.
-
-**진행 기간** 2026.07<br>
-**핵심 기술** HTML · CSS · JavaScript · Python · SQLite<br>
-**데이터 저장** Local SQLite · JSON Backup
-
-## 프로젝트 소개
-
-일정, 프로젝트 진행 상황, 수입·지출 기록이 서로 다른 도구에 흩어지면 하루의 우선순위와 전체 흐름을 파악하기 어렵습니다. WorkGrid는 캘린더와 프로젝트, 가계부, 메모를 하나의 반응형 화면에 통합해 개인의 계획과 기록을 함께 관리할 수 있도록 만든 로컬 플래너입니다.
-
-프런트엔드는 별도 프레임워크 없이 HTML·CSS·JavaScript로 구현했고, Python 표준 라이브러리 기반 HTTP 서버가 상태 API와 정적 파일을 제공합니다. 모든 상태는 로컬 SQLite에 저장되며 JSON 백업·복원을 지원합니다.
-
-### 주요 기능
-
-- 월간·목록·보드 형태의 일정 조회
-- 일정 유형, 우선순위, 반복, 마일스톤 및 프로젝트 연결
-- 프로젝트 목표·상태·마감일·진행률 관리
-- 수입·지출·예산 기록과 카테고리별 분석
-- 빠른 메모 및 저장 상태 표시
-- 일정·프로젝트·태그 통합 검색
-- JSON 기반 전체 데이터 백업·복원
-- 데스크톱과 모바일 반응형 레이아웃
-
-## 시연 화면
-
-### 데스크톱
+> 일정과 프로젝트를 빠르게 기록하고 월간 흐름까지 한 화면에서 확인하는 로컬 우선 개인 플래너
 
 <p align="center">
-  <img src="docs/images/workgrid-desktop.png" alt="WorkGrid 데스크톱 캘린더 화면" width="100%">
+  <img src="https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white" alt="HTML5">
+  <img src="https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css&logoColor=white" alt="CSS3">
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=111" alt="JavaScript">
+  <img src="https://img.shields.io/badge/Python_3-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3">
+  <img src="https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/Local--first-2F855A?style=flat-square" alt="Local-first">
 </p>
 
-### 모바일
+WorkGrid는 개인 일정과 프로젝트 일정을 한곳에서 관리하기 위해 만든 반응형 웹 플래너입니다. 빠른 입력, 일정 목록, 월간 달력을 나란히 배치해 기록과 확인 사이의 이동을 줄였고, 모든 데이터는 외부 서비스가 아닌 사용자 PC의 SQLite에 저장합니다.
 
-<p align="center">
-  <img src="docs/images/workgrid-mobile.png" alt="WorkGrid 모바일 일정 화면" width="390">
-</p>
+![WorkGrid 일정 화면](docs/images/workgrid-overview.png)
 
-## 시스템 아키텍처
+## 주요 기능
 
-<p align="center">
-  <img src="docs/architecture.svg" alt="WorkGrid 시스템 아키텍처 및 상태 동기화 흐름" width="100%">
-</p>
+- 빠른 입력과 월간 달력을 함께 보는 가변 분할 화면
+- 개인·프로젝트 일정을 아우르는 분류, 필터 및 통합 검색
+- 매일·매주·매월 반복 일정의 회차별 독립 완료 처리
+- 프로젝트별 일정 연결과 상태·기간·진행률 관리
+- 대한민국 법정공휴일과 대체공휴일 자동 표시
 
-1. 사용자가 웹 화면에서 일정·프로젝트·가계부·메모를 변경합니다.
-2. JavaScript가 화면 상태를 갱신하고 `PUT /api/state`로 전체 상태를 전달합니다.
-3. Python 서버가 요청 크기와 JSON 데이터 구조를 검증합니다.
-4. 검증된 상태를 SQLite의 단일 애플리케이션 상태로 저장합니다.
-5. 앱을 다시 열면 `GET /api/state`로 저장된 상태를 불러와 화면을 복원합니다.
+## 실행
 
-## 데이터 구조
+Python 3만 준비하면 됩니다.
 
-| 상태 | 내용 |
-| --- | --- |
-| `schedules` | 일정, 반복, 우선순위, 완료 여부, 프로젝트 연결 |
-| `projects` | 프로젝트 목표, 상태, 마감일, 색상 |
-| `ledgerEntries` | 수입·지출 금액, 카테고리, 메모, 고정 항목 |
-| `ledgerBudget` | 월간 예산 |
-| `memo` | 빠른 메모 |
+**Windows** — `scripts/Start-WorkGrid.cmd`를 실행하거나:
 
-## 로컬 데이터 보호
+```powershell
+python backend/server.py
+```
 
-- 서버는 기본적으로 `127.0.0.1`에서만 실행됩니다.
-- 공개 허용 목록에 등록된 HTML·CSS·JavaScript·아이콘만 제공합니다.
-- SQLite DB, 서버 코드, 테스트 및 내부 파일은 HTTP로 접근할 수 없습니다.
-- DB·로그·환경변수·백업 파일은 `.gitignore`를 통해 저장소에서 제외합니다.
-- 백업 파일은 사용자가 직접 내려받고 복원할 때만 읽습니다.
+**macOS · Linux**
 
-## 기술 스택
+```bash
+python3 backend/server.py
+```
 
-| 영역 | 기술 |
-| --- | --- |
-| Frontend | HTML5, CSS3, Vanilla JavaScript |
-| Backend | Python, `http.server` |
-| Database | SQLite |
-| Test | `unittest`, Node.js syntax check, Playwright QA |
-| Design | Responsive Web, CSS Grid |
+브라우저에서 [http://127.0.0.1:5055](http://127.0.0.1:5055)를 엽니다. 첫 실행 시 `data/workgrid.sqlite3`가 자동 생성됩니다.
 
 ## 프로젝트 구조
 
 ```text
 WorkGrid/
-├── assets/                 # WorkGrid 아이콘
-├── docs/                   # 아키텍처 및 시연 이미지
-├── qa/                     # E2E QA 스크립트와 검증 자료
-├── tests/                  # 프런트 계약 및 서버 테스트
-├── app.js                  # 일정·프로젝트·가계부 상태와 UI 로직
-├── index.html              # 애플리케이션 화면 구조
-├── server.py               # 정적 파일·상태 API·SQLite 서버
-├── styles.css              # 데스크톱·모바일 반응형 스타일
-├── Start-WorkGrid.cmd      # Windows 실행 도구
-└── Start-WorkGrid.ps1
+├── app/                 # 화면, 스타일, 클라이언트 로직
+├── backend/             # 정적 파일·상태 API·SQLite 서버
+├── docs/                # README용 화면 이미지
+├── scripts/             # Windows 실행 스크립트
+└── tests/               # 서버·프런트엔드 계약 테스트
 ```
-
-## 실행 방법
-
-Python 3만 있으면 별도의 패키지 설치 없이 실행할 수 있습니다.
-
-### Windows
-
-`Start-WorkGrid.cmd`를 실행하거나 다음 명령을 사용합니다.
-
-```powershell
-python server.py
-```
-
-### macOS·Linux
-
-```bash
-python3 server.py
-```
-
-브라우저에서 [http://127.0.0.1:5055](http://127.0.0.1:5055)로 접속합니다. 최초 실행 시 `data/workgrid.sqlite3`가 자동으로 생성됩니다.
 
 ## 테스트
 
 ```bash
 python -m unittest discover -s tests -v
+node --check app/app.js
 ```
 
-현재 일정 CRUD, 백업·복원 연결, 반복 일정 식별자, 상태 유효성 검사, SQLite 저장·복원, 정적 파일 접근 제어를 포함한 10개 테스트를 제공합니다.
+서버 CRUD와 SQLite 영속성, 정적 파일 접근 제어, 반복 일정의 회차별 완료 상태, 공휴일 표시, 반응형 화면 계약을 포함한 21개 테스트를 제공합니다.
 
-## 공개 저장소 정책
+## 데이터 보호
 
-다음 항목은 개인정보 보호와 실행 환경 분리를 위해 저장소에 포함하지 않습니다.
-
-- 실제 일정·프로젝트·가계부·메모 데이터
-- SQLite DB와 런타임 로그
-- 사용자가 내려받은 JSON 백업 파일
-- `.env` 및 로컬 환경 설정
-- Python 캐시와 테스트 실행 산출물
+서버는 기본적으로 `127.0.0.1`에서만 열리며 앱 화면 파일만 제공합니다. 실제 일정 데이터, SQLite DB, 로그, 환경 변수, JSON 백업 파일은 `.gitignore`로 저장소에서 제외합니다.

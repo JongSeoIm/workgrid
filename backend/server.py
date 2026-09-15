@@ -10,25 +10,17 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 
-BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "data"
+PROJECT_DIR = Path(__file__).resolve().parents[1]
+STATIC_DIR = PROJECT_DIR / "app"
+DATA_DIR = PROJECT_DIR / "data"
 DB_PATH = DATA_DIR / "workgrid.sqlite3"
 MAX_STATE_BYTES = 10 * 1024 * 1024
-PUBLIC_FILES = {
-    "/index.html": BASE_DIR / "index.html",
-    "/app.js": BASE_DIR / "app.js",
-    "/styles.css": BASE_DIR / "styles.css",
-    "/assets/workgrid-icon.svg": BASE_DIR / "assets" / "workgrid-icon.svg",
-}
 
 
 def default_state() -> dict:
     return {
         "schedules": [],
         "projects": [],
-        "ledgerEntries": [],
-        "ledgerBudget": 0,
-        "memo": "",
     }
 
 
@@ -36,24 +28,13 @@ def validate_state(state: object) -> dict:
     if not isinstance(state, dict):
         raise ValueError("State must be a JSON object")
 
-    for key in ("schedules", "projects", "ledgerEntries"):
+    for key in ("schedules", "projects"):
         if not isinstance(state.get(key, []), list):
             raise ValueError(f"{key} must be an array")
-
-    budget = state.get("ledgerBudget", 0)
-    if not isinstance(budget, (int, float)) or isinstance(budget, bool) or budget < 0:
-        raise ValueError("ledgerBudget must be a non-negative number")
-
-    memo = state.get("memo", "")
-    if not isinstance(memo, str):
-        raise ValueError("memo must be a string")
 
     return {
         "schedules": state.get("schedules", []),
         "projects": state.get("projects", []),
-        "ledgerEntries": state.get("ledgerEntries", []),
-        "ledgerBudget": budget,
-        "memo": memo,
     }
 
 
@@ -144,8 +125,14 @@ class PlannerHandler(BaseHTTPRequestHandler):
         self.send_json({"ok": True})
 
     def serve_file(self, path: str) -> None:
-        file_path = PUBLIC_FILES.get(path)
-        if file_path is None or not file_path.is_file():
+        relative = path.lstrip("/")
+        file_path = (STATIC_DIR / relative).resolve()
+
+        if STATIC_DIR not in file_path.parents and file_path != STATIC_DIR:
+            self.send_error(403)
+            return
+
+        if not file_path.exists() or not file_path.is_file():
             self.send_error(404)
             return
 
