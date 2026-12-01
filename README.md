@@ -13,7 +13,9 @@
 
 WorkGrid는 개인 일정과 프로젝트 일정을 한곳에서 관리하기 위해 만든 반응형 웹 플래너입니다. 빠른 입력, 일정 목록, 월간 달력을 나란히 배치해 기록과 확인 사이의 이동을 줄였고, 모든 데이터는 외부 서비스가 아닌 사용자 PC의 SQLite에 저장합니다.
 
-![WorkGrid 일정 화면](docs/images/workgrid-overview.png)
+<p align="center">
+  <img src="docs/images/workgrid-overview.png" alt="WorkGrid 일정 화면" width="80%">
+</p>
 
 ### 주요 기능
 
@@ -44,7 +46,7 @@ python3 backend/server.py
 ### 프로젝트 구조
 
 ```text
-WorkGrid/
+workgrid/
 ├── app/                 # 화면, 스타일, 클라이언트 로직
 ├── backend/             # 정적 파일·상태 API·SQLite 서버
 ├── docs/                # README용 화면 이미지
