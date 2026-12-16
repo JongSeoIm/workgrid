@@ -74,4 +74,4 @@ node --check app/app.js
 
 ---
 
-© 2026 JongSeoIm
+© 2026 JongSeoIm. All rights reserved. 자세한 내용은 [LICENSE](LICENSE)를 참고하세요.

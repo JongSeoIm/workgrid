@@ -1,3 +1,4 @@
+// Copyright (c) 2026 JongSeoIm. All rights reserved.
 const API_STATE = "api/state";
 const LOCAL_STATE_KEY = "workgrid-state";
 let storageMode = "server";
