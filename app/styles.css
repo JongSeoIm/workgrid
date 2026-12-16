@@ -78,6 +78,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .save-status { grid-column: 1 / -1; font-size: 12px; color: var(--muted); padding: 0 4px 5px; }
 .save-status.is-saving { color: #8b651f; }
 .save-status.is-error { color: var(--danger); }
+.copyright { grid-column: 1 / -1; margin: 4px 4px 0; font-size: 11px; color: var(--muted); }
+.copyright a { color: inherit; }
 .footer-action { min-height: 36px; text-align: center; border: 1px solid var(--line); padding: 6px; font-size: 12px; }
 
 .main-area { min-width: 0; }

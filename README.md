@@ -27,7 +27,9 @@ WorkGrid는 개인 일정과 프로젝트 일정을 한곳에서 관리하기 �
 
 ### 실행
 
-Python 3만 준비하면 됩니다.
+**바로 쓰기** — https://jongseoim.github.io/workgrid/ 에서 설치 없이 사용할 수 있습니다. 이때 일정은 사용하는 브라우저에만 저장됩니다.
+
+**내 PC에서 실행** — Python 3만 준비하면 됩니다.
 
 **Windows** — `scripts/Start-WorkGrid.cmd`를 실행하거나:
 
@@ -47,6 +49,7 @@ python3 backend/server.py
 
 ```text
 workgrid/
+├── index.html           # GitHub Pages에서 app/으로 이동
 ├── app/                 # 화면, 스타일, 클라이언트 로직
 ├── backend/             # 정적 파일·상태 API·SQLite 서버
 ├── docs/                # README용 화면 이미지
@@ -66,3 +69,9 @@ node --check app/app.js
 ### 데이터 보호
 
 서버는 기본적으로 `127.0.0.1`에서만 열리며 앱 화면 파일만 제공합니다. 실제 일정 데이터, SQLite DB, 로그, 환경 변수, JSON 백업 파일은 `.gitignore`로 저장소에서 제외합니다.
+
+서버 없이 열면(GitHub Pages) 일정은 그 브라우저의 localStorage에만 저장되어 다른 기기와 공유되지 않고, 브라우저 데이터를 지우면 사라집니다. 필요하면 백업으로 JSON 파일을 내려받아 둡니다.
+
+---
+
+© 2026 JongSeoIm
