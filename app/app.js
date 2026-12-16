@@ -1,7 +1,5 @@
 // Copyright (c) 2026 JongSeoIm. All rights reserved.
-const API_STATE = "api/state";
-const LOCAL_STATE_KEY = "workgrid-state";
-let storageMode = "server";
+const API_STATE = "/api/state";
 
 const typeLabels = { personal: "개인", project: "프로젝트", meeting: "회의", study: "학습", holiday: "공휴일" };
 const editableTypes = ["personal", "project", "meeting", "study"];
@@ -722,8 +720,6 @@ function isScheduleOccurrenceCompleted(schedule, occurrenceKey) {
 async function loadState() {
   try {
     const response = await fetch(API_STATE);
-    // 서버 없이 정적 호스팅(GitHub Pages 등)으로 열면 API가 없으므로 브라우저 저장소를 사용
-    if (response.status === 404 || response.status === 405) return loadLocalState();
     if (!response.ok) throw new Error("state load failed");
     const payload = await response.json();
     state.projects = normalizeProjects(payload.projects);
@@ -733,28 +729,7 @@ async function loadState() {
   }
 }
 
-function loadLocalState() {
-  storageMode = "local";
-  try {
-    const payload = JSON.parse(localStorage.getItem(LOCAL_STATE_KEY) || "{}");
-    state.projects = normalizeProjects(payload.projects);
-    state.schedules = normalizeSchedules(payload.schedules);
-    setSaveStatus("is-saved", "이 브라우저에 저장됨");
-  } catch (error) {
-    setSaveStatus("is-error", "불러오기 실패");
-  }
-}
-
 function saveState() {
-  if (storageMode === "local") {
-    try {
-      localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify({ schedules: state.schedules, projects: state.projects }));
-      setSaveStatus("is-saved", "이 브라우저에 저장됨");
-    } catch (error) {
-      setSaveStatus("is-error", "저장 실패");
-    }
-    return Promise.resolve();
-  }
   const revision = ++saveRevision;
   setSaveStatus("is-saving", "저장 중");
   const payload = { schedules: state.schedules, projects: state.projects };
