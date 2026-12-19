@@ -1,4 +1,4 @@
-// Copyright (c) 2026 JongSeoIm. All rights reserved.
+// Copyright (c) 2026 Jong Seo Im. All rights reserved.
 const API_STATE = "/api/state";
 
 const typeLabels = { personal: "개인", project: "프로젝트", meeting: "회의", study: "학습", holiday: "공휴일" };

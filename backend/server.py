@@ -1,4 +1,4 @@
-# Copyright (c) 2026 JongSeoIm. All rights reserved.
+# Copyright (c) 2026 Jong Seo Im. All rights reserved.
 from __future__ import annotations
 
 import argparse
