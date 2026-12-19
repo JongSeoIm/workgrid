@@ -11,13 +11,16 @@
   <img src="https://img.shields.io/badge/Local--first-2F855A?style=flat-square" alt="Local-first">
 </p>
 
+- 진행 기간: 2026.07
+- 참여 인원: 1명(개인 프로젝트)
+
 WorkGrid는 개인 일정과 프로젝트 일정을 한곳에서 관리하기 위해 만든 반응형 웹 플래너입니다. 빠른 입력, 일정 목록, 월간 달력을 나란히 배치해 기록과 확인 사이의 이동을 줄였고, 모든 데이터는 외부 서비스가 아닌 사용자 PC의 SQLite에 저장합니다.
 
 <p align="center">
   <img src="docs/images/workgrid-overview.png" alt="WorkGrid 일정 화면" width="80%">
 </p>
 
-### 주요 기능
+## 주요 기능
 
 - 빠른 입력과 월간 달력을 함께 보는 가변 분할 화면
 - 개인·프로젝트 일정을 아우르는 분류, 필터 및 통합 검색
@@ -25,7 +28,7 @@ WorkGrid는 개인 일정과 프로젝트 일정을 한곳에서 관리하기 �
 - 프로젝트별 일정 연결과 상태·기간·진행률 관리
 - 대한민국 법정공휴일과 대체공휴일 자동 표시
 
-### 실행
+## 실행
 
 Python 3만 준비하면 됩니다.
 
@@ -43,7 +46,7 @@ python3 backend/server.py
 
 브라우저에서 [http://127.0.0.1:5055](http://127.0.0.1:5055)를 엽니다. 첫 실행 시 `data/workgrid.sqlite3`가 자동 생성됩니다.
 
-### 프로젝트 구조
+## 프로젝트 구조
 
 ```text
 workgrid/
@@ -54,7 +57,7 @@ workgrid/
 └── tests/               # 서버·프런트엔드 계약 테스트
 ```
 
-### 테스트
+## 테스트
 
 ```bash
 python -m unittest discover -s tests -v
@@ -63,7 +66,7 @@ node --check app/app.js
 
 서버 CRUD와 SQLite 영속성, 정적 파일 접근 제어, 반복 일정의 회차별 완료 상태, 공휴일 표시, 반응형 화면 계약을 포함한 21개 테스트를 제공합니다.
 
-### 데이터 보호
+## 데이터 보호
 
 서버는 기본적으로 `127.0.0.1`에서만 열리며 앱 화면 파일만 제공합니다. 실제 일정 데이터, SQLite DB, 로그, 환경 변수, JSON 백업 파일은 `.gitignore`로 저장소에서 제외합니다.
 
